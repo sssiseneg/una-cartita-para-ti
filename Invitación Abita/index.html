@@ -1,0 +1,895 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti, Abita 💜</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(
+                180deg,
+                #2a103d 0%,
+                #4b1f69 40%,
+                #7a4bb3 100%
+            );
+            overflow-x: hidden;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 20px;
+        }
+
+        /* Decoraciones del fondo */
+
+        .stars, .hearts {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .star, .heart {
+            position: absolute;
+            bottom: -40px;
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+
+        .star {
+            color: #e9d5ff;
+        }
+
+        .heart {
+            color: #f8c8ff;
+        }
+
+        @keyframes floatUp {
+            from {
+                transform: translateY(0) scale(0.8);
+                opacity: 0;
+            }
+
+            15% {
+                opacity: 0.9;
+            }
+
+            85% {
+                opacity: 0.7;
+            }
+
+            to {
+                transform: translateY(-115vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Tarjeta principal */
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 28px;
+            padding: 32px 24px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 50%;
+            top: -40px;
+            right: -40px;
+            pointer-events: none;
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            bottom: -30px;
+            left: -30px;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            font-size: 0.98rem;
+            color: #f0dfff;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sobre animado */
+
+        .envelope-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .envelope {
+            width: 220px;
+            height: 150px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.25s ease;
+            border: none;
+            padding: 0;
+            background: transparent;
+        }
+
+        .envelope:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope-body {
+            position: absolute;
+            inset: 0;
+            background: #f5ddff;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 110px solid transparent;
+            border-right: 110px solid transparent;
+            border-top: 80px solid #dcaeff;
+            transform-origin: top;
+            transition: transform 0.7s ease;
+            z-index: 4;
+        }
+
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            background: #c88df1;
+            clip-path: polygon(
+                0 0,
+                50% 55%,
+                100% 0,
+                100% 100%,
+                0 100%
+            );
+            border-radius: 12px;
+            z-index: 3;
+        }
+
+        .letter-preview {
+            position: absolute;
+            width: 88%;
+            left: 6%;
+            top: 15px;
+            height: 125px;
+            background: #fffaff;
+            border-radius: 10px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7c3eb3;
+            font-size: 2rem;
+            transition: transform 0.8s ease;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+        }
+
+        .envelope.open .letter-preview {
+            transform: translateY(-50px);
+        }
+
+        .seal {
+            position: absolute;
+            left: 50%;
+            top: 52%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            font-size: 30px;
+            transition: opacity 0.3s ease;
+        }
+
+        .envelope.open .seal {
+            opacity: 0;
+        }
+
+        .tap-text {
+            font-size: 0.95rem;
+            color: #f8e9ff;
+            margin-top: 8px;
+        }
+
+        /* Cartita */
+
+        .letter-card {
+            margin-top: 25px;
+            background: #fcf5ff;
+            color: #4f2c6f;
+            border-radius: 22px;
+            padding: 26px 20px;
+            line-height: 1.8;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .letter-card.show {
+            display: block;
+            animation: fadeUp 0.8s ease;
+        }
+
+        .letter-card h2 {
+            color: #6d33a3;
+            margin-bottom: 18px;
+            font-size: 1.5rem;
+        }
+
+        .letter-card p {
+            margin-bottom: 16px;
+            font-size: 1rem;
+        }
+
+        .letter-card .question {
+            font-weight: bold;
+            font-size: 1.15rem;
+            color: #5a258d;
+            margin-top: 20px;
+            margin-bottom: 0;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Botones de aceptación */
+
+        .buttons {
+            display: none;
+            gap: 12px;
+            flex-direction: column;
+            margin-top: 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .buttons.show {
+            display: flex;
+            animation: fadeUp 0.8s ease;
+        }
+
+        .yes-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 15px 18px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(
+                90deg,
+                #a855f7,
+                #c45ce7
+            );
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .yes-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+        }
+
+        .yes-btn.alt {
+            background: linear-gradient(
+                90deg,
+                #b58af2,
+                #8b5cf6
+            );
+        }
+
+        .yes-btn:disabled {
+            opacity: 0.7;
+            cursor: default;
+        }
+
+        /* Celebración */
+
+        .result {
+            display: none;
+            margin-top: 22px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 22px;
+            padding: 25px 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeUp 0.8s ease;
+        }
+
+        .result h3 {
+            font-size: 1.6rem;
+            margin-bottom: 14px;
+        }
+
+        .result p {
+            color: #f8e9ff;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .mini-icons {
+            font-size: 2rem;
+            margin-bottom: 14px;
+        }
+
+        /* Botón de WhatsApp */
+
+        .whatsapp-container {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .whatsapp-container.show {
+            display: block;
+            animation: fadeUp 0.8s ease;
+        }
+
+        .whatsapp-btn {
+            display: inline-block;
+            background: linear-gradient(
+                90deg,
+                #e9c8ff,
+                #cba5f5
+            );
+            color: #4f246e;
+            text-decoration: none;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1rem;
+            padding: 15px 22px;
+            border-radius: 999px;
+            margin-top: 10px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease;
+        }
+
+        .whatsapp-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .footer-note {
+            margin-top: 24px;
+            font-size: 0.82rem;
+            color: #ead7ff;
+            opacity: 0.9;
+        }
+
+        .sparkle {
+            display: inline-block;
+            animation: twinkle 1.6s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.2);
+                opacity: 0.7;
+            }
+        }
+
+        /* Corazones de celebración */
+
+        .celebration {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 999;
+            animation: celebrate 3s ease-out forwards;
+        }
+
+        @keyframes celebrate {
+            from {
+                transform: translateY(0) rotate(0);
+                opacity: 1;
+            }
+
+            70% {
+                opacity: 1;
+            }
+
+            to {
+                transform: translateY(-115vh) rotate(180deg);
+                opacity: 0;
+            }
+        }
+
+        /* Adaptación a celulares */
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 28px 18px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .letter-card p {
+                font-size: 0.97rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01s !important;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="stars" id="stars" aria-hidden="true"></div>
+    <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+    <main class="container">
+
+        <div class="card">
+
+            <h1>Para ti, Abita 💜</h1>
+
+            <p class="subtitle">
+                Tengo algo bonito que preguntarte
+                <span class="sparkle">✨</span>
+            </p>
+
+            <!-- Sobre animado -->
+
+            <div class="envelope-wrap">
+
+                <button
+                    class="envelope"
+                    id="envelope"
+                    aria-label="Abrir cartita"
+                    aria-expanded="false"
+                >
+
+                    <div class="envelope-body"></div>
+
+                    <div class="letter-preview">
+                        💜
+                    </div>
+
+                    <div class="envelope-front"></div>
+                    <div class="envelope-flap"></div>
+                    <div class="seal">💜</div>
+
+                </button>
+
+            </div>
+
+            <p class="tap-text" id="tapText">
+                Toca la carta para abrirla 💌
+            </p>
+
+            <!-- Mensaje para Abita -->
+
+            <div class="letter-card" id="letterCard">
+
+                <h2>Para ti Abita💜</h2>
+
+                <p>
+                    Quería hacerte una invitación de una
+                    forma un poquito especial,
+                    porque tú también lo eres para mí.
+                </p>
+
+                <p>
+                    Me gustaría invitarte a una
+                    <strong>cafetería de michis</strong>
+                    a fines de diciembre,
+                    para compartir un cafecito,
+                    conversar, reírnos un rato
+                    y pasar un momento bonito contigo.
+                </p>
+
+                <p class="question">
+                    ¿Te gustaría ir conmigo? 🐱☕✨
+                </p>
+
+            </div>
+
+            <!-- Botones de aceptación -->
+
+            <div class="buttons" id="buttons">
+
+                <button
+                    class="yes-btn"
+                    onclick="showResult()"
+                >
+                    Sí, me encantaría 💜
+                </button>
+
+                <button
+                    class="yes-btn alt"
+                    onclick="showResult()"
+                >
+                    Obvio que sí 🐾
+                </button>
+
+            </div>
+
+            <!-- Mensaje después de aceptar -->
+
+            <div class="result" id="result" aria-live="polite">
+
+                <div class="mini-icons">
+                    🐱 ☕ 💜
+                </div>
+
+                <h3>¡Yayyyy! 💜</h3>
+
+                <p>
+                    Entonces tenemos una michicita pendiente
+                    a fines de diciembre.
+                </p>
+
+                <p>
+                    Me hace mucha ilusión compartir
+                    este momentito contigo. ✨
+                </p>
+
+                <p>
+                    Ya quiero que llegue ese día. 💜
+                </p>
+
+                <!-- Aparece después de 5 segundos -->
+
+                <div
+                    class="whatsapp-container"
+                    id="whatsappContainer"
+                >
+
+                    <p style="font-size: 0.9rem;">
+                        ¿Me mandas tu respuesta? 🥺
+                    </p>
+
+                    <a
+                        class="whatsapp-btn"
+                        id="whatsappLink"
+                        href="#"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Enviarte mi respuesta 💌
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="footer-note">
+                Hecho con mucho cariño para ti 💜
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+
+        const envelope =
+            document.getElementById("envelope");
+
+        const letterCard =
+            document.getElementById("letterCard");
+
+        const buttons =
+            document.getElementById("buttons");
+
+        const result =
+            document.getElementById("result");
+
+        const tapText =
+            document.getElementById("tapText");
+
+        const whatsappContainer =
+            document.getElementById("whatsappContainer");
+
+        const whatsappLink =
+            document.getElementById("whatsappLink");
+
+        let cartaAbierta = false;
+        let respuestaAceptada = false;
+
+        /* Configuración de WhatsApp */
+
+        const telefono = "56935158099";
+
+        const mensaje =
+            "¡Sí! Me encantaría tener una michicita contigo 🐱☕💜";
+
+        const whatsappURL =
+            `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+
+        whatsappLink.href = whatsappURL;
+
+        /* Abrir la carta */
+
+        envelope.addEventListener("click", () => {
+
+            if (cartaAbierta) return;
+
+            cartaAbierta = true;
+
+            envelope.classList.add("open");
+
+            envelope.setAttribute(
+                "aria-expanded",
+                "true"
+            );
+
+            tapText.textContent =
+                "Una cartita para ti ♡";
+
+            setTimeout(() => {
+
+                letterCard.classList.add("show");
+
+                letterCard.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest"
+                });
+
+            }, 500);
+
+            setTimeout(() => {
+
+                buttons.classList.add("show");
+
+            }, 1000);
+
+        });
+
+        /* Aceptar la invitación */
+
+        function showResult() {
+
+            if (respuestaAceptada) return;
+
+            respuestaAceptada = true;
+
+            result.classList.add("show");
+
+            buttons.querySelectorAll("button")
+                .forEach(button => {
+                    button.disabled = true;
+                });
+
+            result.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+
+            /* Primera lluvia de corazones */
+
+            createCelebrationHearts();
+
+            /* Segunda lluvia de corazones */
+
+            setTimeout(() => {
+
+                createCelebrationHearts();
+
+            }, 1600);
+
+            /* Mostrar el botón después de 5 segundos */
+
+            setTimeout(() => {
+
+                whatsappContainer.classList.add("show");
+
+                whatsappContainer.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest"
+                });
+
+            }, 5000);
+
+            /*
+                No se abre WhatsApp automáticamente.
+                Ella debe presionar el botón.
+            */
+
+        }
+
+        /* Corazones de celebración */
+
+        function createCelebrationHearts() {
+
+            const symbols = [
+                "💜",
+                "✨",
+                "🐾",
+                "💕",
+                "♡",
+                "🐱"
+            ];
+
+            for (let i = 0; i < 35; i++) {
+
+                const heart =
+                    document.createElement("div");
+
+                heart.className = "celebration";
+
+                heart.setAttribute(
+                    "aria-hidden",
+                    "true"
+                );
+
+                heart.textContent =
+                    symbols[
+                        Math.floor(
+                            Math.random() * symbols.length
+                        )
+                    ];
+
+                heart.style.left =
+                    Math.random() * 100 + "vw";
+
+                heart.style.fontSize =
+                    (18 + Math.random() * 22) + "px";
+
+                heart.style.animationDelay =
+                    (Math.random() * 0.4) + "s";
+
+                document.body.appendChild(heart);
+
+                setTimeout(() => {
+
+                    heart.remove();
+
+                }, 3500);
+
+            }
+
+        }
+
+        /* Decoraciones flotantes del fondo */
+
+        function createFloating(
+            containerId,
+            symbols,
+            amount,
+            minTime,
+            maxTime
+        ) {
+
+            const container =
+                document.getElementById(containerId);
+
+            for (let i = 0; i < amount; i++) {
+
+                const el =
+                    document.createElement("div");
+
+                el.className =
+                    containerId === "stars"
+                        ? "star"
+                        : "heart";
+
+                el.textContent =
+                    symbols[
+                        Math.floor(
+                            Math.random() * symbols.length
+                        )
+                    ];
+
+                el.style.left =
+                    Math.random() * 100 + "vw";
+
+                el.style.animationDuration =
+                    (
+                        minTime +
+                        Math.random() * (maxTime - minTime)
+                    ) + "s";
+
+                el.style.animationDelay =
+                    -(Math.random() * maxTime) + "s";
+
+                el.style.fontSize =
+                    (12 + Math.random() * 14) + "px";
+
+                container.appendChild(el);
+
+            }
+
+        }
+
+        createFloating(
+            "stars",
+            ["✦", "✧", "✨", "★"],
+            20,
+            8,
+            16
+        );
+
+        createFloating(
+            "hearts",
+            ["💜", "♡", "♥", "🐾"],
+            18,
+            10,
+            18
+        );
+
+    </script>
+
+</body>
+</html>
